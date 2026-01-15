@@ -1,0 +1,92 @@
+{% extends 'core/base.html' %}
+{% block title %}Courses{% endblock %}
+
+{% block main_content %}
+<div class="page-header">
+    <h1>Courses</h1>
+    <div>
+        <form method="post" class="d-flex" style="gap:8px;align-items:center" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="text" name="name" class="form-control" placeholder="Course name" required>
+            <input type="text" name="description" class="form-control d-none d-md-inline" placeholder="Description (optional)">
+            <input type="file" name="thumbnail" accept="image/*" class="form-control d-none d-md-inline" style="max-width:160px">
+            <button class="btn btn-primary btn-sm">Add Course</button>
+        </form>
+    </div>
+</div>
+
+<div class="card p-3 mt-3">
+    <div class="search-bar">
+        <input id="course-search" class="search-input" type="search" placeholder="Filter courses...">
+        <button id="course-clear" class="search-clear" title="Clear">✕</button>
+    </div>
+
+    <div class="table-responsive">
+        <!-- Render courses as cards -->
+        <div class="course-grid">
+            {% for course in courses %}
+            <div class="course-card" data-name="{{ course.name|lower }}" data-desc="{{ course.description|default_if_none:''|lower }}">
+                <div class="course-top">
+                    {% if course.thumbnail %}
+                        <div class="thumb"><img src="{{ course.thumbnail.url }}" alt="{{ course.name }}"></div>
+                    {% else %}
+                        <div class="thumb">{{ course.name|slice:":2"|upper }}</div>
+                    {% endif %}
+                    <div class="course-content">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                            <h3>{{ course.name }}</h3>
+                            <span class="tag">{{ course.name|slice:":2"|upper }}</span>
+                        </div>
+                        <div class="course-desc">{{ course.description }}</div>
+                        <div class="meta">{{ course.student_count }} student{{ course.student_count|pluralize }}</div>
+                    </div>
+                </div>
+                <div class="course-actions">
+                    <a href="{% url 'edit_course' course.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                    <a href="{% url 'delete_course' course.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this course?')">Delete</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted w-100">No courses added yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Page navigation" class="mt-3">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+        {% for p in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == p %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<script>
+    (function(){
+        const input = document.getElementById('course-search');
+        const clear = document.getElementById('course-clear');
+        function filter(){
+            const q = input.value.trim().toLowerCase();
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(r => {
+                if (r.querySelector('td[colspan]')) return r.style.display = q ? 'none' : '';
+                const name = r.cells[0].innerText.toLowerCase();
+                r.style.display = (!q || name.includes(q)) ? '' : 'none';
+            });
+        }
+        input.addEventListener('input', filter);
+        clear.addEventListener('click', function(){ input.value=''; input.focus(); filter(); });
+    })();
+</script>
+{% endblock %}

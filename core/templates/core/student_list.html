@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+{% block title %}Students{% endblock %}
+
+{% block main_content %}
+<div class="page-header">
+    <h1>Students</h1>
+    <div>
+        <a href="/students/add/" class="btn btn-primary btn-sm">Add Student</a>
+    </div>
+</div>
+
+<div class="card p-3 mt-3">
+    <div class="search-bar">
+        <input id="student-search" class="search-input" type="search" placeholder="Search students by name, email or course...">
+        <button id="student-clear" class="search-clear" title="Clear">✕</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Age</th>
+                    <th>Course</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in students %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <div style="width:40px;height:40px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;color:#3730a3;font-weight:600">{{ s.full_name|slice:":1" }}</div>
+                            <div>{{ s.full_name }}</div>
+                        </div>
+                    </td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.age }}</td>
+                    <td>{{ s.course.name }}</td>
+                    <td class="text-end">
+                        <a href="/students/edit/{{ s.id }}/" class="btn btn-sm btn-outline-warning">Edit</a>
+                        <a href="/students/delete/{{ s.id }}/" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No students yet. Add one using the button above.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+    <script>
+    (function(){
+        const input = document.getElementById('student-search');
+        const clear = document.getElementById('student-clear');
+        function filterRows(){
+            const q = input.value.trim().toLowerCase();
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(r => {
+                // skip empty-row message
+                if (r.querySelector('td[colspan]')) return r.style.display = q ? 'none' : '';
+                const name = r.cells[0].innerText.toLowerCase();
+                const email = r.cells[1].innerText.toLowerCase();
+                const course = r.cells[3].innerText.toLowerCase();
+                const match = !q || name.includes(q) || email.includes(q) || course.includes(q);
+                r.style.display = match ? '' : 'none';
+            });
+        }
+        input.addEventListener('input', filterRows);
+        clear.addEventListener('click', function(){ input.value=''; input.focus(); filterRows(); });
+        // optional: focus the search on page load
+        // input.focus();
+    })();
+    </script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}Edit Course{% endblock %}
+
+{% block main_content %}
+<h3>Edit Course</h3>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3 w-50">
+        <label class="form-label">Course Name</label>
+        <input type="text" name="name" class="form-control" value="{{ course.name }}" required>
+    </div>
+    <div class="mb-3 w-50">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control">{{ course.description }}</textarea>
+    </div>
+    <button class="btn btn-primary">Save</button>
+    <a href="{% url 'course_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+</form>
+{% endblock %}

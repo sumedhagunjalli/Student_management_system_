@@ -1,0 +1,98 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block main_content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <div>
+        <a href="/students/add/" class="btn btn-primary btn-sm">Add Student</a>
+        <a href="/courses/add/" class="btn btn-outline-secondary btn-sm">Add Course</a>
+    </div>
+    
+</div>
+<div class="dashboard-grid mt-3">
+        <div class="stat-card stat-click" data-target="#studentsModal">
+                <div class="stat-icon students">📚</div>
+                <div class="stat-body">
+                        <h5>Total Students</h5>
+                        <h2 data-count="{{ student_count }}">0</h2>
+                        <div class="card-actions">
+                                <a href="/students/" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                </div>
+        </div>
+
+        <div class="stat-card stat-click" data-target="#coursesModal">
+                <div class="stat-icon courses">🎓</div>
+                <div class="stat-body">
+                        <h5>Total Courses</h5>
+                        <h2 data-count="{{ course_count }}">0</h2>
+                        <div class="card-actions">
+                                <a href="/courses/" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                </div>
+        </div>
+
+        <div class="stat-card">
+                <div class="stat-icon other">⚙️</div>
+                <div class="stat-body">
+                        <h5>Quick Actions</h5>
+                        <h2>&nbsp;</h2>
+                        <div class="card-actions">
+                                <a href="/" class="btn btn-sm btn-outline-secondary">Refresh</a>
+                                <a href="/admin/" class="btn btn-sm btn-outline-secondary">Admin</a>
+                        </div>
+                </div>
+        </div>
+
+</div>
+
+<!-- Chart removed per user request: Students per Course chart has been removed -->
+
+<!-- Students modal -->
+<div class="modal fade" id="studentsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Students</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-unstyled mb-0">
+                    {% for s in top_courses %}
+                        {% for student in s.student_set.all|slice:":3" %}
+                            <li>{{ student.full_name }} — <small class="text-muted">{{ s.name }}</small></li>
+                        {% endfor %}
+                    {% empty %}
+                        <li class="text-muted">No students yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Courses modal -->
+<div class="modal fade" id="coursesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Top Courses</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group">
+                    {% for c in top_courses %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ c.name }}
+                            <span class="badge bg-primary rounded-pill">{{ c.student_count }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">No courses created.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
